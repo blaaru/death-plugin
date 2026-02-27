@@ -1,0 +1,19 @@
+main: com.blakebalbin.deathplugin.DeathGame
+name: DeathGame
+version: "1.0"
+api-version: "1.21.11"
+author: blaaru
+description: a simple death game
+commands:
+  run:
+    description: Runs the death game.
+    usage: /run <player1> <player2>
+permissions:
+  example.test:
+    description: DESCRIPTION
+    default: true
+  example.*:
+    description: Grants all other permissions
+    default: false
+    children:
+      example.test: true
