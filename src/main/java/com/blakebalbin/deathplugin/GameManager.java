@@ -1,21 +1,27 @@
 package com.blakebalbin.deathplugin;
-import org.bukkit.plugin.java.JavaPlugin;
-import org.jetbrains.annotations.NotNull;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.Material;
 import org.bukkit.World;
 import java.util.Random;
+
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 
 // Game Logic
 
 public class GameManager {
 
-    // Constructor
-    public GameManager() {
 
-    }
+    private final JavaPlugin plugin;
+    private BukkitTask countdownTask;
+    
+    // Constructor
+    public GameManager(JavaPlugin plugin) {
+        this.plugin = plugin;
+}
 
     public boolean isSafe(Location location) {
         // the block below them should be solid, and no bad boy blocks
@@ -38,11 +44,11 @@ public class GameManager {
         }
 
         // check if the head and feet block is air  
-        if ((headMaterial == Material.AIR) && (feetMaterial == Material.AIR)) {
+        if (!((headMaterial == Material.AIR)) || (!(feetMaterial == Material.AIR))) {
             return false;
         }
 
-        if((!feetBlock.isCollidable()) && (!headBlock.isCollidable())) {
+        if((feetBlock.isCollidable()) || (headBlock.isCollidable())) {
             return false;
         }
         
@@ -70,16 +76,37 @@ public class GameManager {
             player.teleport(randomLocation);
             player.sendMessage("Players teleported successfully.");
         } else {
-            rtp(player);
+            rtp(player); // this is recursion?
         }
     }
 
+    public void startCountdown(int seconds) {
+    if (countdownTask != null) countdownTask.cancel(); // fuck if i know whats happening here
+
+    Bukkit.broadcastMessage("Game starting in:");
+
+    final int[] t = { seconds };
+    countdownTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+        if (t[0] <= 0) {
+            Bukkit.broadcastMessage("Go!");
+            countdownTask.cancel();
+            countdownTask = null;
+            return;
+        }
+        Bukkit.broadcastMessage("" + t[0]);
+        t[0]--;
+    }, 0L, 20L); // 20 ticks = 1 sec
+}
+
     // game needs to teleport players, tick freeze, then start countdown, tick unfreeze once game starts.
-    public void soloGame() {
+    public void soloGame(Player player) {
         // teleport player to random location
-        
+        rtp(player);
         // freeze player
+        
         // start countdown
+        startCountdown(5);
         // unfreeze player
+
     }
 }

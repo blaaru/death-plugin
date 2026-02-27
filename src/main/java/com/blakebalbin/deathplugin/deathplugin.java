@@ -7,9 +7,8 @@ public class deathplugin extends JavaPlugin {
 
   @Override
   public void onEnable() {
-    PaperLib.suggestPaper(this);
-  
     new GameManager(this);
+    PaperLib.suggestPaper(this);
     saveDefaultConfig();
   }
 
