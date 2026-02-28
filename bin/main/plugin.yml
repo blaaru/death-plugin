@@ -1,4 +1,4 @@
-main: com.blakebalbin.deathplugin.DeathGame
+main: com.blakebalbin.deathplugin.DeathPlugin
 name: DeathGame
 version: "1.0"
 api-version: "1.21.11"

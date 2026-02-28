@@ -1,16 +1,25 @@
 package com.blakebalbin.deathplugin;
 
-import io.papermc.lib.PaperLib;
 import org.bukkit.plugin.java.JavaPlugin;
+import io.papermc.lib.PaperLib;
 
-public class deathplugin extends JavaPlugin {
+/**
+ * DeathPlugin main class
+ * ts holds the main onEnable class which helps run stuff lol
+ * idk what to put here lmfao
+ */
+
+public class DeathPlugin extends JavaPlugin {
+
+  private GameManager gm;
 
   @Override
   public void onEnable() {
-    new GameManager(this);
+    gm = new GameManager(this);
+
+    getCommand("run").setExecutor(new RunCommand(gm));
     PaperLib.suggestPaper(this);
     saveDefaultConfig();
   }
 
-  
 }
