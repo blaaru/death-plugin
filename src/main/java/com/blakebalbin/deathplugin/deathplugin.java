@@ -16,7 +16,7 @@ public class DeathPlugin extends JavaPlugin {
   @Override
   public void onEnable() {
     gm = new GameManager(this);
-
+    getServer().getPluginManager().registerEvents(gm, this);
     getCommand("run").setExecutor(new RunCommand(gm));
     PaperLib.suggestPaper(this);
     saveDefaultConfig();

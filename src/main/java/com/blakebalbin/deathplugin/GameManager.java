@@ -1,16 +1,26 @@
 package com.blakebalbin.deathplugin;
 
 import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
+
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.PlayerDeathEvent;
 
 /**
  * game manager class
@@ -21,14 +31,34 @@ import org.bukkit.scheduler.BukkitTask;
  * rtp method holds logic for random teleports
  */
 
-public class GameManager {
+public class GameManager implements Listener {
 
     private final JavaPlugin plugin;
     private BukkitTask countdownTask;
+    private boolean gameOver = false;
+    private String currentDeathMessage;
+    private final String[] deathMessages = {
+        "<player> was pricked to death",
+        "<player> walked into a cactus while trying to escape <mob>",
+        "<player> drowned",
+        "<player> was blown up by <mob>",
+        "<player> went off with a bang",
+        "<player> was killed by magic",
+        "<player> was slain by <mob>",
+        "<player> fell out of the world",
+        "<player> was squished too much",
+        "<player> was stung to death",
+        "<player> froze to death"
+    };
 
     // Constructor
     public GameManager(JavaPlugin plugin) {
         this.plugin = plugin;
+    }
+
+    public String getRandomDeathMessage() {
+        int index = ThreadLocalRandom.current().nextInt(deathMessages.length);
+        return deathMessages[index];
     }
 
     public boolean isSafe(Location location) {
@@ -108,29 +138,92 @@ public class GameManager {
         }, 0L, 20L); // 20 ticks = 1 sec
     }
 
-    
+    public void showDeathMessageTitle(Player player) {
+        // grab death message
+        currentDeathMessage = getRandomDeathMessage();
+        
+        Component mainTitle = Component.text("Your death message is...")
+            .color(NamedTextColor.GREEN)
+            .decorate(TextDecoration.BOLD);
+
+        Component subTitle = Component.text(currentDeathMessage)
+            .color(NamedTextColor.DARK_GREEN)
+            .decorate(TextDecoration.BOLD);
+
+        player.showTitle(
+            net.kyori.adventure.title.Title.title(mainTitle,
+                 subTitle,
+                net.kyori.adventure.title.Title.Times.times(
+                    java.time.Duration.ofMillis(500), // fade in
+                    java.time.Duration.ofSeconds(2), // stay on
+                    java.time.Duration.ofMillis(500) // fade out
+                )
+            )
+        );
+    }
+
 
     // game needs to teleport players, tick freeze, then start countdown, tick
     // unfreeze once game starts.
-    public void soloGame(Player player) {
+    public void newGame(Player player) {
+        // set new game with game over as false
+        gameOver = false;
+
+        // Make sure players gamemode is survival
+        player.setGameMode(GameMode.SURVIVAL);
+
         // teleport player to random location
         rtp(player);
+
         // start countdown
         startCountdown(5);
+
         // freeze player
         player.addPotionEffect(
-            new PotionEffect(PotionEffectType.SLOWNESS, 115, 10),
+            new PotionEffect(PotionEffectType.SLOWNESS, 100, 10),
                 true
             );
+
         // give them blindness effect for 5 seconds
         player.addPotionEffect(
-            new PotionEffect(PotionEffectType.BLINDNESS, 115, 1),
+            new PotionEffect(PotionEffectType.BLINDNESS, 100, 1),
                 true
             );
+
         // give them jump boost 128 amp
         player.addPotionEffect(
-            new PotionEffect(PotionEffectType.JUMP_BOOST, 110, 128),
+            new PotionEffect(PotionEffectType.JUMP_BOOST, 100, 128),
                 true
             );
+
+        // show death message on screen
+        showDeathMessageTitle(player);
+        
     }
+
+    // onPlayerDeath checks for player death
+    @EventHandler
+    public void onPlayerDeath(PlayerDeathEvent e) {
+        currentDeathMessage = getRandomDeathMessage();
+
+        if (gameOver) {
+            return;
+        }
+
+        Player playerDied = e.getEntity();
+
+        gameOver = true;
+
+        endGame(playerDied);
+        Bukkit.broadcastMessage(playerDied.getName() + " has won the game!");
+    }
+
+    public void endGame(Player player) {
+        Location spawnLocation = player.getWorld().getSpawnLocation();
+        player.setGameMode(GameMode.SPECTATOR);
+        player.teleport(spawnLocation);
+
+        Bukkit.broadcastMessage("To play again, hit '/run'");
+    }
+
 }

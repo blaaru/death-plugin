@@ -29,7 +29,7 @@ public class RunCommand implements org.bukkit.command.CommandExecutor {
         
         if ((args.length == 0) || (args.length == 1)) {
             // run solo game
-            gm.soloGame(player);
+            gm.newGame(player);
         } else if (args.length == 2) {
             // run 2 player game
         } else {
